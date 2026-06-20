@@ -101,18 +101,14 @@ function validate() {
   return valid
 }
 
-async function handleLogin(credentials) {
-  const loginPhone = credentials?.phone || phone.value
-  const loginPassword = credentials?.password || password.value
-
-  // 表单提交时需要校验，体验账号快速登录时跳过校验
-  if (!credentials && !validate()) return
+async function handleLogin() {
+  if (!validate()) return
 
   loading.value = true
   loginError.value = ''
 
   try {
-    await userStore.login({ phone: loginPhone, password: loginPassword })
+    await userStore.login({ phone: phone.value, password: password.value })
     // 商家跳转管理后台，宠物主跳转首页或来源页
     if (userStore.isShop) {
       router.push('/merchant')
@@ -128,10 +124,8 @@ async function handleLogin(credentials) {
 }
 
 function quickLogin(role) {
-  const demoPhone = role === 'owner' ? '13800138001' : '13800138002'
-  const demoPassword = '123456'
-  // 直接传入凭证，不填充表单输入框
-  handleLogin({ phone: demoPhone, password: demoPassword })
+  phone.value = role === 'owner' ? '13800138001' : '13800138002'
+  password.value = '123456'
 }
 </script>
 
