@@ -31,8 +31,18 @@ export const useUserStore = defineStore('user', () => {
   /** 登录 */
   async function login({ phone, password }) {
     const res = await loginAPI({ phone, password })
+    console.log('[Login] 后端返回数据:', JSON.stringify(res, null, 2))
     token.value = res.token
-    userInfo.value = res.userInfo
+    // 兼容后端不同返回格式: { userInfo: {...} } 或平铺 { role, nickname, ... }
+    userInfo.value = res.userInfo || {
+      id: res.userId || res.id,
+      nickname: res.nickname,
+      avatar: res.avatar,
+      role: res.role,
+      phone: res.phone || phone,
+    }
+    console.log('[Login] userInfo:', JSON.stringify(userInfo.value))
+    console.log('[Login] isShop:', isShop.value)
     persist()
     // 商家登录后自动拉取店铺信息
     if (userInfo.value?.role === 'shop') {
