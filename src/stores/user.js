@@ -7,11 +7,15 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { login as loginAPI, getUserInfo, register as registerAPI } from '@/api/user'
+import { getMyShop } from '@/api/shop'
 
 export const useUserStore = defineStore('user', () => {
   // ── State ──
   const token = ref(localStorage.getItem('furBaby_token') || '')
   const userInfo = ref(JSON.parse(localStorage.getItem('furBaby_user') || 'null'))
+  const shopId = ref(localStorage.getItem('furBaby_shopId') || null)
+  const shopInfo = ref(null)
+  const shopLoading = ref(false)
 
   // ── Getters ──
   const isLoggedIn = computed(() => !!token.value)
@@ -20,6 +24,7 @@ export const useUserStore = defineStore('user', () => {
   const userId = computed(() => userInfo.value?.id)
   const nickname = computed(() => userInfo.value?.nickname || '')
   const avatar = computed(() => userInfo.value?.avatar || '')
+  const isShopOpen = computed(() => shopInfo.value?.status === 'open')
 
   // ── Actions ──
 
@@ -29,7 +34,29 @@ export const useUserStore = defineStore('user', () => {
     token.value = res.token
     userInfo.value = res.userInfo
     persist()
+    // 商家登录后自动拉取店铺信息
+    if (userInfo.value?.role === 'shop') {
+      await fetchMyShop()
+    }
     return res
+  }
+
+  /** 获取当前用户的店铺信息（仅商家） */
+  async function fetchMyShop() {
+    if (!isShop.value) return null
+    shopLoading.value = true
+    try {
+      const shop = await getMyShop()
+      shopInfo.value = shop
+      shopId.value = shop.shopId || shop.id
+      localStorage.setItem('furBaby_shopId', shopId.value)
+      return shop
+    } catch (e) {
+      console.error('获取商家信息失败:', e)
+      return null
+    } finally {
+      shopLoading.value = false
+    }
   }
 
   /** 注册 */
@@ -49,6 +76,8 @@ export const useUserStore = defineStore('user', () => {
   function logout() {
     token.value = ''
     userInfo.value = null
+    shopId.value = null
+    shopInfo.value = null
     clearPersist()
   }
 
@@ -62,19 +91,25 @@ export const useUserStore = defineStore('user', () => {
   function clearPersist() {
     localStorage.removeItem('furBaby_token')
     localStorage.removeItem('furBaby_user')
+    localStorage.removeItem('furBaby_shopId')
   }
 
   return {
     token,
     userInfo,
+    shopId,
+    shopInfo,
+    shopLoading,
     isLoggedIn,
     isOwner,
     isShop,
+    isShopOpen,
     userId,
     nickname,
     avatar,
     login,
     register,
+    fetchMyShop,
     fetchUserInfo,
     logout,
   }

@@ -17,11 +17,20 @@
 
       <!-- Navigation -->
       <nav class="app-header__nav" v-if="!isMobile">
-        <router-link to="/shops" class="nav-link">发现商家</router-link>
-        <template v-if="userStore.isLoggedIn">
+        <!-- 商家导航 -->
+        <template v-if="userStore.isLoggedIn && userStore.isShop">
+          <router-link to="/merchant" class="nav-link">商家后台</router-link>
+          <router-link to="/merchant/orders" class="nav-link">订单管理</router-link>
+          <router-link to="/merchant/reviews" class="nav-link">评价管理</router-link>
+        </template>
+        <!-- 宠物主导航 -->
+        <template v-else-if="userStore.isLoggedIn && userStore.isOwner">
+          <router-link to="/shops" class="nav-link">发现商家</router-link>
           <router-link to="/orders" class="nav-link">我的订单</router-link>
           <router-link to="/pets" class="nav-link">宠物档案</router-link>
         </template>
+        <!-- 未登录 -->
+        <router-link v-else to="/shops" class="nav-link">发现商家</router-link>
       </nav>
 
       <!-- Actions -->
@@ -42,12 +51,30 @@
           <!-- Dropdown -->
           <transition name="dropdown">
             <div v-if="menuOpen" class="user-dropdown">
-              <router-link to="/orders" class="dropdown-item" @click="menuOpen = false">
-                我的订单
-              </router-link>
-              <router-link to="/pets" class="dropdown-item" @click="menuOpen = false">
-                宠物档案
-              </router-link>
+              <!-- 商家菜单 -->
+              <template v-if="userStore.isShop">
+                <router-link to="/merchant" class="dropdown-item" @click="menuOpen = false">
+                  商家后台
+                </router-link>
+                <router-link to="/merchant/orders" class="dropdown-item" @click="menuOpen = false">
+                  订单管理
+                </router-link>
+                <router-link to="/merchant/reviews" class="dropdown-item" @click="menuOpen = false">
+                  评价管理
+                </router-link>
+                <router-link to="/merchant/settings" class="dropdown-item" @click="menuOpen = false">
+                  店铺设置
+                </router-link>
+              </template>
+              <!-- 宠物主菜单 -->
+              <template v-else>
+                <router-link to="/orders" class="dropdown-item" @click="menuOpen = false">
+                  我的订单
+                </router-link>
+                <router-link to="/pets" class="dropdown-item" @click="menuOpen = false">
+                  宠物档案
+                </router-link>
+              </template>
               <div class="dropdown-divider"></div>
               <button class="dropdown-item dropdown-item--danger" @click="handleLogout">
                 退出登录
@@ -70,12 +97,23 @@
     <!-- Mobile nav -->
     <transition name="slide-down">
       <nav v-if="isMobile && mobileMenuOpen" class="mobile-nav">
-        <router-link to="/shops" class="mobile-nav__link" @click="mobileMenuOpen = false">发现商家</router-link>
-        <template v-if="userStore.isLoggedIn">
+        <!-- 商家手机菜单 -->
+        <template v-if="userStore.isLoggedIn && userStore.isShop">
+          <router-link to="/merchant" class="mobile-nav__link" @click="mobileMenuOpen = false">商家后台</router-link>
+          <router-link to="/merchant/orders" class="mobile-nav__link" @click="mobileMenuOpen = false">订单管理</router-link>
+          <router-link to="/merchant/reviews" class="mobile-nav__link" @click="mobileMenuOpen = false">评价管理</router-link>
+          <router-link to="/merchant/settings" class="mobile-nav__link" @click="mobileMenuOpen = false">店铺设置</router-link>
+          <button class="mobile-nav__link mobile-nav__link--danger" @click="handleLogout">退出登录</button>
+        </template>
+        <!-- 宠物主手机菜单 -->
+        <template v-else-if="userStore.isLoggedIn && userStore.isOwner">
+          <router-link to="/shops" class="mobile-nav__link" @click="mobileMenuOpen = false">发现商家</router-link>
           <router-link to="/orders" class="mobile-nav__link" @click="mobileMenuOpen = false">我的订单</router-link>
           <router-link to="/pets" class="mobile-nav__link" @click="mobileMenuOpen = false">宠物档案</router-link>
           <button class="mobile-nav__link mobile-nav__link--danger" @click="handleLogout">退出登录</button>
         </template>
+        <!-- 未登录 -->
+        <router-link v-else to="/shops" class="mobile-nav__link" @click="mobileMenuOpen = false">发现商家</router-link>
       </nav>
     </transition>
   </header>

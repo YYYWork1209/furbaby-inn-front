@@ -92,6 +92,32 @@ const routes = [
     component: () => import('@/views/ReviewView.vue'),
     meta: { title: '服务评价 — 毛孩驿站', requiresAuth: true },
   },
+
+  // ── 商家管理端 ──
+  {
+    path: '/merchant',
+    name: 'MerchantDashboard',
+    component: () => import('@/views/merchant/DashboardView.vue'),
+    meta: { title: '商家后台 — 毛孩驿站', requiresAuth: true, role: 'shop' },
+  },
+  {
+    path: '/merchant/orders',
+    name: 'MerchantOrders',
+    component: () => import('@/views/merchant/OrderManagementView.vue'),
+    meta: { title: '订单管理 — 毛孩驿站', requiresAuth: true, role: 'shop' },
+  },
+  {
+    path: '/merchant/reviews',
+    name: 'MerchantReviews',
+    component: () => import('@/views/merchant/ReviewManagementView.vue'),
+    meta: { title: '评价管理 — 毛孩驿站', requiresAuth: true, role: 'shop' },
+  },
+  {
+    path: '/merchant/settings',
+    name: 'MerchantSettings',
+    component: () => import('@/views/merchant/ShopSettingsView.vue'),
+    meta: { title: '店铺设置 — 毛孩驿站', requiresAuth: true, role: 'shop' },
+  },
 ]
 
 const router = createRouter({
@@ -108,13 +134,25 @@ router.beforeEach((to, from, next) => {
 
   const userStore = useUserStore()
 
+  // 1. 需要登录但未登录 → 跳转登录页
   if (to.meta.requiresAuth && !userStore.isLoggedIn) {
-    next({ name: 'Login', query: { redirect: to.fullPath } })
-  } else if (to.meta.guest && userStore.isLoggedIn) {
-    next({ name: 'Home' })
-  } else {
-    next()
+    return next({ name: 'Login', query: { redirect: to.fullPath } })
   }
+
+  // 2. 商家专属路由，非商家角色 → 跳转首页
+  if (to.meta.role === 'shop' && !userStore.isShop) {
+    return next({ name: 'Home' })
+  }
+
+  // 3. 已登录用户访问游客页面（登录/注册）→ 按角色分流
+  if (to.meta.guest && userStore.isLoggedIn) {
+    if (userStore.isShop) {
+      return next({ name: 'MerchantDashboard' })
+    }
+    return next({ name: 'Home' })
+  }
+
+  next()
 })
 
 export default router

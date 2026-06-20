@@ -113,8 +113,13 @@ async function handleLogin(credentials) {
 
   try {
     await userStore.login({ phone: loginPhone, password: loginPassword })
-    const redirect = route.query.redirect || '/'
-    router.push(redirect)
+    // 商家跳转管理后台，宠物主跳转首页或来源页
+    if (userStore.isShop) {
+      router.push('/merchant')
+    } else {
+      const redirect = route.query.redirect || '/'
+      router.push(redirect)
+    }
   } catch (e) {
     loginError.value = e.response?.data?.message || e.message || '登录失败，请重试'
   } finally {
