@@ -51,8 +51,8 @@
         </div>
       </div>
 
-      <!-- Actions -->
-      <div class="order-actions">
+      <!-- Actions: 宠物主 -->
+      <div class="order-actions" v-if="!userStore.isShop">
         <FormButton
           v-if="order.status === 'pending'"
           variant="primary"
@@ -82,6 +82,25 @@
           variant="outline"
           @click="refundConfirm = true"
         >申请退款</FormButton>
+      </div>
+
+      <!-- Actions: 商家 -->
+      <div class="order-actions" v-else>
+        <FormButton
+          v-if="order.status === 'boarding'"
+          variant="outline"
+          @click="router.push(`/photos/${order.orderId}`)"
+        >查看寄养照片</FormButton>
+
+        <FormButton
+          v-if="order.status === 'refunding'"
+          variant="primary"
+          @click="handleMerchantRefund"
+        >确认退款</FormButton>
+
+        <span v-if="order.status === 'refunded'" class="body-sm" style="color:var(--color-ink-muted)">
+          已退款
+        </span>
       </div>
     </div>
 
@@ -118,12 +137,14 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getOrderDetail, cancelOrder, getOrderStatus } from '@/api/order'
 import { applyRefund } from '@/api/payment'
+import { useUserStore } from '@/stores/user'
 import FormInput from '@/components/form/FormInput.vue'
 import FormButton from '@/components/form/FormButton.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 
 const route = useRoute()
 const router = useRouter()
+const userStore = useUserStore()
 
 const order = ref(null)
 const cancelConfirm = ref(false)
@@ -183,6 +204,16 @@ async function handleRefund() {
     refundConfirm.value = false
   } catch (e) { console.error('退款申请失败:', e) }
   finally { refunding.value = false }
+}
+
+/** 商家确认退款 */
+async function handleMerchantRefund() {
+  try {
+    await applyRefund({ orderId: order.value.orderId })
+    order.value.status = 'refunded'
+  } catch (e) {
+    console.error('退款操作失败:', e)
+  }
 }
 
 onMounted(async () => {
