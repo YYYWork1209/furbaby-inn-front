@@ -155,7 +155,7 @@ async function handleRegister() {
     password.value = ''
     confirmPassword.value = ''
     setTimeout(() => {
-      router.push({ name: 'Login', query: { registered: '1' } })
+      router.push({ name: 'Home' })
     }, 1500)
   } catch (e) {
     registerError.value = e.response?.data?.message || e.message || '注册失败，请重试'
