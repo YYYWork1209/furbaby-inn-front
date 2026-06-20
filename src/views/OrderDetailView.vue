@@ -1,6 +1,6 @@
 <template>
   <div class="page-container page-container--narrow" v-if="order">
-    <router-link to="/orders" class="back-link">
+    <router-link :to="userStore.isShop ? '/merchant/orders' : '/orders'" class="back-link">
       <svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 4l-4 4 4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
       返回订单列表
     </router-link>
