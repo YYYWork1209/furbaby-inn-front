@@ -143,7 +143,7 @@ function search() {
 
 onMounted(async () => {
   try {
-    const res = await getShopList({ page: 1, size: 6, sort: 'rating' })
+    const res = await getShopList({ page: 1, size: 8, sort: 'rating' })
     shops.value = res.records || []
   } catch (e) {
     console.error('加载商家失败:', e)
