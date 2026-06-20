@@ -92,15 +92,27 @@
           @click="router.push(`/photos/${order.orderId}`)"
         >查看寄养照片</FormButton>
 
-        <FormButton
-          v-if="order.status === 'refunding'"
-          variant="primary"
-          @click="handleMerchantRefund"
-        >确认退款</FormButton>
+        <template v-if="order.status === 'refunding'">
+          <template v-if="!merchantRefundConfirm">
+            <FormButton variant="primary" @click="merchantRefundConfirm = true">
+              确认退款
+            </FormButton>
+          </template>
+          <template v-else>
+            <FormButton variant="danger" :loading="merchantRefunding" @click="handleMerchantRefund">
+              确认退款？
+            </FormButton>
+            <FormButton variant="ghost" @click="merchantRefundConfirm = false">
+              取消
+            </FormButton>
+          </template>
+        </template>
 
-        <span v-if="order.status === 'refunded'" class="body-sm" style="color:var(--color-ink-muted)">
-          已退款
+        <span v-if="order.status === 'refunded'" class="body-sm" style="color:var(--color-sage);font-weight:var(--weight-medium)">
+          ✅ 已退款
         </span>
+
+        <span v-if="merchantRefundSuccess" class="refund-toast">✅ 退款成功</span>
       </div>
     </div>
 
@@ -152,6 +164,9 @@ const cancelling = ref(false)
 const refundConfirm = ref(false)
 const refundReason = ref('')
 const refunding = ref(false)
+const merchantRefundConfirm = ref(false)
+const merchantRefunding = ref(false)
+const merchantRefundSuccess = ref(false)
 
 const statusLabel = computed(() => {
   const map = {
@@ -208,11 +223,17 @@ async function handleRefund() {
 
 /** 商家确认退款 */
 async function handleMerchantRefund() {
+  merchantRefunding.value = true
   try {
     await applyRefund({ orderId: order.value.orderId })
     order.value.status = 'refunded'
+    merchantRefundConfirm.value = false
+    merchantRefundSuccess.value = true
+    setTimeout(() => { merchantRefundSuccess.value = false }, 2500)
   } catch (e) {
     console.error('退款操作失败:', e)
+  } finally {
+    merchantRefunding.value = false
   }
 }
 
@@ -354,8 +375,24 @@ onMounted(async () => {
   display: flex;
   gap: var(--space-md);
   flex-wrap: wrap;
+  align-items: center;
   padding-top: var(--space-xl);
   border-top: 1px solid var(--color-cream-dark);
+}
+
+.refund-toast {
+  font-size: var(--text-sm);
+  color: var(--color-success);
+  font-weight: var(--weight-medium);
+  padding: var(--space-xs) var(--space-md);
+  background: rgba(76, 175, 80, 0.1);
+  border-radius: var(--radius-sm);
+  animation: toast-in 0.3s var(--ease-out-expo);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* Modals */
