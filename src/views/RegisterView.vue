@@ -61,6 +61,9 @@
         />
 
         <div class="auth-error" v-if="registerError">{{ registerError }}</div>
+        <div class="auth-success" v-if="registerSuccess">
+          🎉 注册成功！即将前往登录页面...
+        </div>
 
         <FormButton
           variant="primary"
@@ -98,6 +101,7 @@ const password = ref('')
 const confirmPassword = ref('')
 const loading = ref(false)
 const registerError = ref('')
+const registerSuccess = ref(false)
 const errors = reactive({
   nickname: '',
   phone: '',
@@ -144,8 +148,11 @@ async function handleRegister() {
       nickname: nickname.value,
       role: role.value,
     })
-    // 注册成功后跳转登录
-    router.push({ name: 'Login', query: { registered: '1' } })
+    // 注册成功：显示成功提示，延迟跳转登录
+    registerSuccess.value = true
+    setTimeout(() => {
+      router.push({ name: 'Login', query: { registered: '1' } })
+    }, 1500)
   } catch (e) {
     registerError.value = e.response?.data?.message || e.message || '注册失败，请重试'
   } finally {
@@ -238,6 +245,16 @@ async function handleRegister() {
   margin-bottom: var(--space-md);
   padding: var(--space-sm);
   background: rgba(212, 105, 90, 0.08);
+  border-radius: var(--radius-sm);
+}
+
+.auth-success {
+  text-align: center;
+  color: var(--color-success, #4caf50);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm);
+  background: rgba(76, 175, 80, 0.08);
   border-radius: var(--radius-sm);
 }
 
