@@ -6,7 +6,7 @@
 
 import request from './request'
 
-const MOCK = true
+const MOCK = false
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms))

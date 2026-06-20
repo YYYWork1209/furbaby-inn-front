@@ -90,7 +90,7 @@ export function registerShop(params) {
 // ── 商家端 API（管理后台）──
 
 /** 是否为 Mock 模式：后端接口就绪后改为 false */
-const MOCK = true
+const MOCK = false
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms))

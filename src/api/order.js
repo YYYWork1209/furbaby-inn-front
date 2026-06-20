@@ -14,7 +14,7 @@
 import request from './request'
 
 // ── Mock 数据（后端接口就绪后删除）──
-const MOCK = true
+const MOCK = false
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)) }
 
 const MOCK_ORDERS = [

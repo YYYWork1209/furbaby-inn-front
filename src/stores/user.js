@@ -32,42 +32,8 @@ export const useUserStore = defineStore('user', () => {
   async function login({ phone, password }) {
     const res = await loginAPI({ phone, password })
     token.value = res.token
-    // 兼容后端不同返回格式: { userInfo: {...} } 或平铺 { role, nickname, ... }
-    userInfo.value = res.userInfo || {
-      id: res.userId || res.id,
-      nickname: res.nickname,
-      avatar: res.avatar,
-      role: res.role,
-      phone: res.phone || phone,
-    }
+    userInfo.value = res.userInfo
     persist()
-
-    // 后端登录接口可能不返回 role（返回 null），通过 /user/info 补充获取
-    if (!userInfo.value?.role) {
-      try {
-        const info = await getUserInfo()
-        if (info?.role) {
-          userInfo.value = { ...userInfo.value, ...info }
-          persist()
-        }
-      } catch (e) {
-        console.warn('获取用户信息失败:', e)
-      }
-    }
-    // 最终兜底：使用注册时保存的角色，或体验账号手机号映射
-    if (!userInfo.value?.role) {
-      const lastRole = localStorage.getItem('furBaby_lastRole')
-      if (lastRole) {
-        userInfo.value = { ...userInfo.value, role: lastRole }
-        persist()
-      } else if (userInfo.value.phone === '13800138002') {
-        userInfo.value = { ...userInfo.value, role: 'shop' }
-        persist()
-      } else if (userInfo.value.phone === '13800138001') {
-        userInfo.value = { ...userInfo.value, role: 'owner' }
-        persist()
-      }
-    }
 
     // 商家登录后自动拉取店铺信息
     if (userInfo.value?.role === 'shop') {
