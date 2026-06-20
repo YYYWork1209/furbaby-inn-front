@@ -10,6 +10,7 @@
 
 import axios from 'axios'
 import { useUserStore } from '@/stores/user'
+import router from '@/router'
 
 const request = axios.create({
   baseURL: '/api',
@@ -60,11 +61,11 @@ function handleBusinessError(code, message) {
   const statusCode = Number(code)
   switch (statusCode) {
     case 401:
-      // Token 过期，跳转登录（当前已在登录页时跳过，避免刷新页面丢失用户输入）
-      if (window.location.pathname !== '/login') {
+      // Token 过期，跳转登录（当前已在登录页时跳过）
+      if (router.currentRoute.value.name !== 'Login') {
         localStorage.removeItem('furBaby_token')
         localStorage.removeItem('furBaby_user')
-        window.location.href = '/login'
+        router.push('/login')
       }
       break
     case 403:
@@ -81,11 +82,10 @@ function handleBusinessError(code, message) {
 function handleHttpError(status, message) {
   switch (status) {
     case 401:
-      // Token 过期，跳转登录（当前已在登录页时跳过，避免刷新页面丢失用户输入）
-      if (window.location.pathname !== '/login') {
+      if (router.currentRoute.value.name !== 'Login') {
         localStorage.removeItem('furBaby_token')
         localStorage.removeItem('furBaby_user')
-        window.location.href = '/login'
+        router.push('/login')
       }
       break
     case 403:
