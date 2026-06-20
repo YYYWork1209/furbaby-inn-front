@@ -148,8 +148,12 @@ async function handleRegister() {
       nickname: nickname.value,
       role: role.value,
     })
-    // 注册成功：显示成功提示，延迟跳转登录
+    // 注册成功：显示提示 → 清除表单 → 延迟跳转登录
     registerSuccess.value = true
+    nickname.value = ''
+    phone.value = ''
+    password.value = ''
+    confirmPassword.value = ''
     setTimeout(() => {
       router.push({ name: 'Login', query: { registered: '1' } })
     }, 1500)
