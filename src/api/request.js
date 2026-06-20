@@ -35,7 +35,7 @@ request.interceptors.response.use(
     const { code, message, data } = response.data
 
     // 网关层统一响应格式: { code: 200, message: 'success', data: {...} }
-    if (code && code !== 200) {
+    if (code && code != 200) {
       handleBusinessError(code, message)
       return Promise.reject(new Error(message || '请求失败'))
     }
@@ -57,7 +57,8 @@ request.interceptors.response.use(
 )
 
 function handleBusinessError(code, message) {
-  switch (code) {
+  const statusCode = Number(code)
+  switch (statusCode) {
     case 401:
       // Token 过期，跳转登录（当前已在登录页时跳过，避免刷新页面丢失用户输入）
       if (window.location.pathname !== '/login') {
