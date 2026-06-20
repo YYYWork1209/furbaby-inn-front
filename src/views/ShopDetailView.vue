@@ -78,6 +78,32 @@
           </div>
         </section>
 
+        <!-- Schedule -->
+        <section class="shop-section">
+          <h2 class="heading-lg">可预约档期</h2>
+          <LoadingSpinner v-if="scheduleLoading" text="加载档期..." />
+          <div v-else-if="schedules.length" class="schedule-grid">
+            <div
+              v-for="s in schedules"
+              :key="s.date"
+              class="schedule-item"
+              :class="{ 'schedule-item--full': s.available <= 0 }"
+            >
+              <div class="schedule-date">{{ formatScheduleDate(s.date) }}</div>
+              <div class="schedule-info">
+                <span class="schedule-available" v-if="s.available > 0">
+                  余 {{ s.available }} 位
+                </span>
+                <span class="schedule-full" v-else>已满</span>
+                <span class="schedule-price">¥{{ s.price }}/天</span>
+              </div>
+            </div>
+          </div>
+          <p v-else class="body-sm" style="color:var(--color-ink-muted);text-align:center">
+            暂无档期信息
+          </p>
+        </section>
+
         <!-- Notice -->
         <section class="shop-section shop-notice" v-if="shop.notice">
           <h2 class="heading-lg">寄养须知</h2>
@@ -140,7 +166,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
-import { getShopDetail } from '@/api/shop'
+import { getShopDetail, getShopSchedule } from '@/api/shop'
 import { getShopReviews } from '@/api/review'
 import StarRating from '@/components/common/StarRating.vue'
 import FormButton from '@/components/form/FormButton.vue'
@@ -153,6 +179,8 @@ const userStore = useUserStore()
 const shop = ref(null)
 const reviews = ref([])
 const reviewLoading = ref(true)
+const schedules = ref([])
+const scheduleLoading = ref(true)
 
 // 商家查看自己店铺时不显示预约入口
 const isOwnShop = computed(() => {
@@ -173,6 +201,13 @@ function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('zh-CN')
 }
 
+function formatScheduleDate(dateStr) {
+  if (!dateStr) return ''
+  const d = new Date(dateStr)
+  const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+  return `${d.getMonth() + 1}/${d.getDate()} ${weekNames[d.getDay()]}`
+}
+
 onMounted(async () => {
   const shopId = Number(route.params.id)
   try {
@@ -188,6 +223,18 @@ onMounted(async () => {
     console.error('加载评价失败:', e)
   } finally {
     reviewLoading.value = false
+  }
+
+  // 加载近14天档期
+  try {
+    const today = new Date().toISOString().slice(0, 10)
+    const end = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)
+    const data = await getShopSchedule(shopId, { startDate: today, endDate: end })
+    schedules.value = data.schedules || []
+  } catch (e) {
+    console.error('加载档期失败:', e)
+  } finally {
+    scheduleLoading.value = false
   }
 })
 </script>
@@ -318,6 +365,55 @@ onMounted(async () => {
   padding: var(--space-lg);
   border-radius: var(--radius-md);
   border-bottom: none;
+}
+
+/* ── Schedule ── */
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-sm);
+}
+
+.schedule-item {
+  background: var(--color-cream);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  text-align: center;
+  transition: all var(--duration-normal);
+}
+
+.schedule-item--full {
+  opacity: 0.5;
+}
+
+.schedule-date {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  margin-bottom: var(--space-xs);
+}
+
+.schedule-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.schedule-available {
+  font-size: var(--text-xs);
+  color: var(--color-sage);
+  font-weight: var(--weight-medium);
+}
+
+.schedule-full {
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.schedule-price {
+  font-size: var(--text-xs);
+  color: var(--color-amber);
+  font-weight: var(--weight-medium);
 }
 
 /* Reviews */
