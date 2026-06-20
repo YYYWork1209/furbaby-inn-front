@@ -64,7 +64,7 @@
             <span class="quick-card__title">店铺设置</span>
             <span class="quick-card__desc">管理营业状态和信息</span>
           </router-link>
-          <router-link to="/shops/1" class="quick-card">
+          <router-link :to="`/shops/${userStore.shopId || 1}`" class="quick-card">
             <span class="quick-card__icon">👁️</span>
             <span class="quick-card__title">预览店铺</span>
             <span class="quick-card__desc">查看顾客视角的店铺页</span>

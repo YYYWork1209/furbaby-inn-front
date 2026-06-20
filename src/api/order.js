@@ -13,6 +13,19 @@
 
 import request from './request'
 
+// ── Mock 数据（后端接口就绪后删除）──
+const MOCK = true
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms)) }
+
+const MOCK_ORDERS = [
+  { orderId: 101, orderNo: 'FB20260315001', shopId: 1, shopName: '萌宠乐园寄养中心', petId: 1, petName: '豆豆', startDate: '2026-03-18', endDate: '2026-03-22', status: 'boarding', amount: 440, createTime: '2026-03-15 10:30', payTime: '2026-03-15 10:35', remark: '每天需要遛两次' },
+  { orderId: 102, orderNo: 'FB20260316002', shopId: 1, shopName: '萌宠乐园寄养中心', petId: 2, petName: '咪咪', startDate: '2026-03-20', endDate: '2026-03-25', status: 'paid', amount: 528, createTime: '2026-03-16 14:20', payTime: '2026-03-16 14:25', remark: '' },
+  { orderId: 103, orderNo: 'FB20260317003', shopId: 1, shopName: '萌宠乐园寄养中心', petId: 3, petName: '旺财', startDate: '2026-03-19', endDate: '2026-03-21', status: 'pending', amount: 264, createTime: '2026-03-17 09:15', payTime: null, remark: '比较胆小' },
+  { orderId: 104, orderNo: 'FB20260312004', shopId: 1, shopName: '萌宠乐园寄养中心', petId: 4, petName: '球球', startDate: '2026-03-10', endDate: '2026-03-14', status: 'completed', amount: 440, createTime: '2026-03-08 16:00', payTime: '2026-03-08 16:05', remark: '' },
+  { orderId: 105, orderNo: 'FB20260310005', shopId: 1, shopName: '萌宠乐园寄养中心', petId: 5, petName: 'Lucky', startDate: '2026-03-08', endDate: '2026-03-09', status: 'completed', amount: 176, createTime: '2026-03-06 11:45', payTime: '2026-03-06 11:50', remark: '' },
+  { orderId: 106, orderNo: 'FB20260305006', shopId: 1, shopName: '萌宠乐园寄养中心', petId: 6, petName: '小贝', startDate: '2026-03-05', endDate: '2026-03-07', status: 'cancelled', amount: 264, createTime: '2026-03-03 08:30', payTime: null, remark: '临时有事不能寄养' },
+]
+
 /**
  * 创建预约订单
  * @param {Object} params
@@ -60,6 +73,14 @@ export function getOrderList(params) {
  * }>}
  */
 export function getOrderDetail(id) {
+  if (MOCK) {
+    console.warn('[MOCK] getOrderDetail', id)
+    return sleep(300).then(() => {
+      const order = MOCK_ORDERS.find((o) => o.orderId === id)
+      if (!order) throw new Error('订单不存在')
+      return { ...order }
+    })
+  }
   return request.get(`/order/detail/${id}`)
 }
 
@@ -71,6 +92,14 @@ export function getOrderDetail(id) {
  * @returns {Promise<{success: boolean, status: 'cancelled'}>}
  */
 export function cancelOrder(id, params) {
+  if (MOCK) {
+    console.warn('[MOCK] cancelOrder', id)
+    return sleep(300).then(() => {
+      const order = MOCK_ORDERS.find((o) => o.orderId === id)
+      if (order) order.status = 'cancelled'
+      return { success: true, status: 'cancelled' }
+    })
+  }
   return request.put(`/order/cancel/${id}`, params)
 }
 
@@ -83,5 +112,19 @@ export function cancelOrder(id, params) {
  * }>}
  */
 export function getOrderStatus(id) {
+  if (MOCK) {
+    console.warn('[MOCK] getOrderStatus', id)
+    return sleep(200).then(() => {
+      const order = MOCK_ORDERS.find((o) => o.orderId === id)
+      return {
+        orderId: id,
+        status: order?.status || 'pending',
+        timeline: [
+          { status: 'pending', time: order?.createTime || '—' },
+          { status: 'paid', time: order?.payTime || '—' },
+        ],
+      }
+    })
+  }
   return request.get(`/order/status/${id}`)
 }

@@ -113,8 +113,8 @@
         </section>
       </div>
 
-      <!-- Sidebar: Booking -->
-      <aside class="shop-sidebar">
+      <!-- Sidebar: Booking (商家查看自己店铺时不显示预约入口) -->
+      <aside class="shop-sidebar" v-if="!isOwnShop">
         <div class="booking-box">
           <h3 class="heading-md">预约寄养</h3>
           <p class="body-sm" style="color:var(--color-ink-muted);margin-bottom:var(--space-lg)">
@@ -137,7 +137,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { getShopDetail } from '@/api/shop'
@@ -153,6 +153,12 @@ const userStore = useUserStore()
 const shop = ref(null)
 const reviews = ref([])
 const reviewLoading = ref(true)
+
+// 商家查看自己店铺时不显示预约入口
+const isOwnShop = computed(() => {
+  if (!userStore.isShop || !shop.value) return false
+  return userStore.shopId == shop.value.id
+})
 
 function goBooking() {
   if (!userStore.isLoggedIn) {
