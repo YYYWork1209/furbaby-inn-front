@@ -73,3 +73,14 @@ export function uploadBoardingPhoto(formData) {
 export function getBoardingPhotos(orderId) {
   return request.get(`/review/photos/${orderId}`)
 }
+
+/**
+ * 商家回复评价
+ * @param {Object} params
+ * @param {number} params.reviewId  - 评价ID
+ * @param {string} params.content   - 回复内容
+ * @returns {Promise<{reviewId: number, reply: string, replyTime: string}>}
+ */
+export function replyToReview(params) {
+  return request.post('/review/reply', params)
+}

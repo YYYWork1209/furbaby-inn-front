@@ -237,8 +237,9 @@ cancelled  refunding → refunded
 | GET | `/review/my-reviews` | 我的评价 | `?page=&size=` | `{ total, records: ReviewItem[] }` |
 | POST | `/review/upload-photo` | 上传寄养照片 | `FormData { orderId, file }` | `{ photoId: number, url: string }` |
 | GET | `/review/photos/:orderId` | 获取寄养照片 | — | `BoardingPhoto[]` |
+| POST | `/review/reply` | 商家回复评价 | `{ reviewId: number, content: string }` | `{ reviewId: number, reply: string, replyTime: string }` |
 
-**ReviewItem 对象**: `{ reviewId, userId, nickname, avatar, rating, content, photos, createTime }`  
+**ReviewItem 对象**: `{ reviewId, userId, nickname, avatar, rating, content, photos, createTime, reply?: string, replyTime?: string }`  
 **BoardingPhoto 对象**: `{ photoId, url, uploadTime, description? }`
 
 ## 7. 通知服务 notify-service (`/api/notify`)

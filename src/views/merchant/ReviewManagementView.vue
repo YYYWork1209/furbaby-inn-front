@@ -43,6 +43,36 @@
           <div v-if="r.photos?.length" class="review-photos">
             <img v-for="(p, i) in r.photos" :key="i" :src="p" alt="" />
           </div>
+
+          <!-- 已有回复 -->
+          <div v-if="r.reply && replyingId !== r.reviewId" class="reply-bubble">
+            <div class="reply-header">
+              <span class="reply-label">🏪 商家回复</span>
+              <span class="reply-time" v-if="r.replyTime">{{ formatDate(r.replyTime) }}</span>
+            </div>
+            <p class="reply-text">{{ r.reply }}</p>
+          </div>
+
+          <!-- 回复按钮 / 回复表单 -->
+          <div v-if="replyingId === r.reviewId" class="reply-form">
+            <textarea
+              v-model="replyContent"
+              class="reply-textarea"
+              placeholder="输入回复内容..."
+              rows="3"
+            ></textarea>
+            <div class="reply-actions">
+              <FormButton variant="ghost" size="sm" @click="cancelReply">取消</FormButton>
+              <FormButton variant="primary" size="sm" :loading="replySubmitting" @click="submitReply(r.reviewId)">提交回复</FormButton>
+            </div>
+          </div>
+          <button
+            v-else-if="!r.reply"
+            class="reply-trigger"
+            @click="startReply(r.reviewId)"
+          >
+            💬 回复评价
+          </button>
         </div>
       </div>
       <!-- 分页 -->
@@ -62,8 +92,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
-import { getShopReviews } from '@/api/review'
+import { getShopReviews, replyToReview } from '@/api/review'
 import StarRating from '@/components/common/StarRating.vue'
+import FormButton from '@/components/form/FormButton.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 
 const userStore = useUserStore()
@@ -74,6 +105,9 @@ const pages = ref(1)
 const total = ref(0)
 const avgRating = ref(null)
 const loading = ref(true)
+const replyingId = ref(null)        // 当前正在回复的评价ID
+const replyContent = ref('')        // 回复内容
+const replySubmitting = ref(false)  // 回复提交中
 
 function changePage(p) {
   page.value = p
@@ -99,6 +133,35 @@ async function fetchReviews() {
     console.error('加载评价失败:', e)
   } finally {
     loading.value = false
+  }
+}
+
+function startReply(reviewId) {
+  replyingId.value = reviewId
+  replyContent.value = ''
+}
+
+function cancelReply() {
+  replyingId.value = null
+  replyContent.value = ''
+}
+
+async function submitReply(reviewId) {
+  if (!replyContent.value.trim()) return
+  replySubmitting.value = true
+  try {
+    const res = await replyToReview({ reviewId, content: replyContent.value })
+    // 更新本地评价的回复数据
+    const review = reviews.value.find((r) => r.reviewId === reviewId)
+    if (review) {
+      review.reply = replyContent.value
+      review.replyTime = res.replyTime || new Date().toISOString()
+    }
+    cancelReply()
+  } catch (e) {
+    console.error('回复失败:', e)
+  } finally {
+    replySubmitting.value = false
   }
 }
 
@@ -246,5 +309,83 @@ onMounted(() => fetchReviews())
 .page-info {
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
+}
+
+/* ── 回复 ── */
+.reply-bubble {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  background: var(--color-sage-mist);
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--color-sage);
+}
+
+.reply-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-xs);
+}
+
+.reply-label {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-sage-deep);
+}
+
+.reply-time {
+  font-size: var(--text-2xs);
+  color: var(--color-ink-muted);
+}
+
+.reply-text {
+  font-size: var(--text-sm);
+  color: var(--color-ink-light);
+  line-height: var(--leading-loose);
+}
+
+.reply-trigger {
+  margin-top: var(--space-md);
+  font-size: var(--text-xs);
+  color: var(--color-sage-deep);
+  background: none;
+  border: 1px dashed var(--color-sage);
+  border-radius: var(--radius-sm);
+  padding: var(--space-xs) var(--space-md);
+  cursor: pointer;
+  transition: all var(--duration-fast);
+}
+
+.reply-trigger:hover {
+  background: var(--color-sage-mist);
+  border-style: solid;
+}
+
+.reply-form {
+  margin-top: var(--space-md);
+}
+
+.reply-textarea {
+  width: 100%;
+  padding: var(--space-sm);
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  border: 2px solid var(--color-cream-deeper);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+  outline: none;
+  background: var(--color-white);
+  transition: border-color var(--duration-fast);
+}
+
+.reply-textarea:focus {
+  border-color: var(--color-amber);
+}
+
+.reply-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
 }
 </style>
