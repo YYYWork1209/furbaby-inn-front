@@ -148,7 +148,8 @@ async function handleRegister() {
       nickname: nickname.value,
       role: role.value,
     })
-    // 注册成功：显示提示 → 清除表单 → 延迟跳转登录
+    // 注册成功：记录角色（兜底后端不返回 role 的问题）→ 显示提示 → 清除表单 → 延迟跳转
+    localStorage.setItem('furBaby_lastRole', role.value)
     registerSuccess.value = true
     nickname.value = ''
     phone.value = ''
