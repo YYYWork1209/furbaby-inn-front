@@ -54,11 +54,17 @@ export const useUserStore = defineStore('user', () => {
         console.warn('获取用户信息失败:', e)
       }
     }
-    // 最终兜底：使用注册时保存的角色
+    // 最终兜底：使用注册时保存的角色，或体验账号手机号映射
     if (!userInfo.value?.role) {
       const lastRole = localStorage.getItem('furBaby_lastRole')
       if (lastRole) {
         userInfo.value = { ...userInfo.value, role: lastRole }
+        persist()
+      } else if (userInfo.value.phone === '13800138002') {
+        userInfo.value = { ...userInfo.value, role: 'shop' }
+        persist()
+      } else if (userInfo.value.phone === '13800138001') {
+        userInfo.value = { ...userInfo.value, role: 'owner' }
         persist()
       }
     }
