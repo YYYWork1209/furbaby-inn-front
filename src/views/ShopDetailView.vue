@@ -54,6 +54,10 @@
             <span class="body-xs">/天起</span>
           </div>
         </div>
+
+        <div v-if="shop.status === 'closed'" class="closed-notice">
+          🏪 本店已打烊，暂不接受预约
+        </div>
       </div>
     </div>
 
@@ -78,8 +82,8 @@
           </div>
         </section>
 
-        <!-- Schedule -->
-        <section class="shop-section">
+        <!-- Schedule: 打烊时不展示 -->
+        <section class="shop-section" v-if="shop.status !== 'closed'">
           <h2 class="heading-lg">可预约档期</h2>
           <LoadingSpinner v-if="scheduleLoading" text="加载档期..." />
           <div v-else-if="schedules.length" class="schedule-grid">
@@ -139,8 +143,8 @@
         </section>
       </div>
 
-      <!-- Sidebar: Booking (商家查看自己店铺时不显示预约入口) -->
-      <aside class="shop-sidebar" v-if="!isOwnShop">
+      <!-- Sidebar: Booking (商家查看自己店铺或已打烊时不显示) -->
+      <aside class="shop-sidebar" v-if="!isOwnShop && shop.status !== 'closed'">
         <div class="booking-box">
           <h3 class="heading-md">预约寄养</h3>
           <p class="body-sm" style="color:var(--color-ink-muted);margin-bottom:var(--space-lg)">
@@ -327,6 +331,17 @@ onMounted(async () => {
   padding-top: var(--space-sm);
   margin-top: var(--space-sm);
   border-top: 1px solid var(--color-cream-deeper);
+}
+
+.closed-notice {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  background: rgba(212, 105, 90, 0.08);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  color: var(--color-error);
+  text-align: center;
+  font-weight: var(--weight-medium);
 }
 
 /* Content */

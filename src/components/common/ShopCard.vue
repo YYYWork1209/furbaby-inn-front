@@ -11,6 +11,9 @@
           <circle cx="32" cy="19" r="3" fill="var(--color-amber)" opacity="0.5"/>
         </svg>
       </div>
+      <div v-if="shop.status === 'closed'" class="shop-card__closed-overlay">
+        <span>已打烊</span>
+      </div>
     </div>
 
     <div class="shop-card__body">
@@ -95,6 +98,23 @@ defineProps({
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.shop-card__closed-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(61, 43, 31, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+
+.shop-card__closed-overlay span {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-white);
+  letter-spacing: 0.15em;
 }
 
 .shop-card__body {
