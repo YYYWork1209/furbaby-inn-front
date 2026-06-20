@@ -12,8 +12,8 @@
     <div class="shop-hero">
       <div class="shop-hero__images">
         <img
-          v-if="shop.photos?.[0]"
-          :src="shop.photos[0]"
+          v-if="shop.photos?.[0] || shop.avatar"
+          :src="shop.photos?.[0] || shop.avatar"
           :alt="shop.name"
           class="shop-hero__main"
         />
