@@ -101,14 +101,18 @@ function validate() {
   return valid
 }
 
-async function handleLogin() {
-  if (!validate()) return
+async function handleLogin(credentials) {
+  const loginPhone = credentials?.phone || phone.value
+  const loginPassword = credentials?.password || password.value
+
+  // 表单提交时需要校验，体验账号快速登录时跳过校验
+  if (!credentials && !validate()) return
 
   loading.value = true
   loginError.value = ''
 
   try {
-    await userStore.login({ phone: phone.value, password: password.value })
+    await userStore.login({ phone: loginPhone, password: loginPassword })
     const redirect = route.query.redirect || '/'
     router.push(redirect)
   } catch (e) {
@@ -119,9 +123,10 @@ async function handleLogin() {
 }
 
 function quickLogin(role) {
-  phone.value = role === 'owner' ? '13800138001' : '13800138002'
-  password.value = '123456'
-  handleLogin()
+  const demoPhone = role === 'owner' ? '13800138001' : '13800138002'
+  const demoPassword = '123456'
+  // 直接传入凭证，不填充表单输入框
+  handleLogin({ phone: demoPhone, password: demoPassword })
 }
 </script>
 
